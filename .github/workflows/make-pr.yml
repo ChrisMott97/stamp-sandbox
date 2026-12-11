@@ -1,0 +1,20 @@
+name: make-test-pr
+on: workflow_dispatch
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  pr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          b="bot-pr-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$b"
+          echo "change ${GITHUB_RUN_ID}" > "change-${GITHUB_RUN_ID}.txt"
+          git add . && git commit -m "Test change ${GITHUB_RUN_ID}" && git push origin "$b"
+          gh pr create --title "Bot test PR ${GITHUB_RUN_ID}" --body "Opened by Actions so it can be stamped." --head "$b"
+        env:
+          GH_TOKEN: ${{ github.token }}
